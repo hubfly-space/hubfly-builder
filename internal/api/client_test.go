@@ -151,6 +151,11 @@ func TestReportResultIncludesAuthHeaders(t *testing.T) {
 		if headers.Get("x-hubfly-signature") == "" {
 			t.Fatal("expected x-hubfly-signature header")
 		}
+		for _, name := range []string{"event-id", "timestamp", "signature"} {
+			if got, want := headers.Get("x-build-callback-"+name), headers.Get("x-hubfly-"+name); got != want {
+				t.Fatalf("x-build-callback-%s = %q, want %q", name, got, want)
+			}
+		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for callback")
 	}
