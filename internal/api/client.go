@@ -155,6 +155,13 @@ func (c *Client) ReportResult(job *storage.BuildJob, status, errorMsg string) er
 			req.Header.Set("x-hubfly-event-id", eventID)
 			req.Header.Set("x-hubfly-timestamp", timestamp)
 			req.Header.Set("x-hubfly-signature", signature)
+			// HubProxy drops every client X-Hubfly-* header, so an engine
+			// behind it (AQS Cloud) never sees the three above. Send the
+			// same values under names HubProxy passes through; the engine
+			// falls back to them.
+			req.Header.Set("x-build-callback-event-id", eventID)
+			req.Header.Set("x-build-callback-timestamp", timestamp)
+			req.Header.Set("x-build-callback-signature", signature)
 		}
 
 		resp, err := c.httpClient.Do(req)
